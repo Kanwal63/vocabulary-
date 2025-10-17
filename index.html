@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Saviour of Mankind Vocabulary Game</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #001f3f, #003366);
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background-color: rgba(0,0,0,0.4);
+    padding: 15px;
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #ffcc00;
+  }
+  h1 {
+    font-size: 30px;
+    margin-top: 15px;
+    font-weight: bold;
+    color: #00e6e6;
+  }
+  #game {
+    max-width: 500px;
+    margin: 30px auto;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+  }
+  #word {
+    font-size: 28px;
+    font-weight: bold;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+  .option {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 10px 0;
+    font-size: 18px;
+    color: #fff;
+    transition: 0.3s;
+    cursor: pointer;
+  }
+  .option:hover {
+    background: rgba(255,255,255,0.2);
+  }
+  .correct { background: #009933 !important; border-color: #00ff66; }
+  .wrong { background: #cc0000 !important; border-color: #ff6666; }
+  #score {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: rgba(0,0,0,0.4);
+    padding: 8px 15px;
+    border-radius: 10px;
+    font-size: 18px;
+    color: #fff;
+  }
+  #result {
+    font-size: 22px;
+    margin-top: 20px;
+  }
+  #restart {
+    background: #00b3b3;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    display: none;
+    margin-top: 15px;
+  }
+  #restart:hover { background: #008080; }
+
+  @media(max-width:600px){
+    #game { width: 90%; padding: 15px; }
+    h1 { font-size: 24px; }
+    #word { font-size: 24px; }
+    .option { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>Shaheen School & Coaching Center 03138682068</header>
+<h1>Unit 1: The Saviour of Mankind - Vocabulary Game</h1>
+<div id="score">Score: 0</div>
+
+<div id="game">
+  <div id="word">Loading...</div>
+  <div id="options"></div>
+  <div id="result"></div>
+  <button id="restart">Restart Game</button>
+</div>
+
+<script>
+const words = [
+{word:"land", options:[{text:"Earth — زمین", correct:true},{text:"Sky — آسمان", correct:false},{text:"Nice — اچھا", correct:false}]},
+{word:"saviour", options:[{text:"Deliverer — نجات دہندہ", correct:true},{text:"Worker — مزدور", correct:false},{text:"Buyer — خریدار", correct:false}]},
+{word:"sacrifice", options:[{text:"Offering — قربانی", correct:true},{text:"Purchase — خریداری", correct:false},{text:"Travel — سفر", correct:false}]},
+{word:"prophet", options:[{text:"Messenger — پیغمبر", correct:true},{text:"Farmer — کسان", correct:false},{text:"Doctor — طبیب", correct:false}]},
+{word:"guidance", options:[{text:"Direction — رہنمائی", correct:true},{text:"Silence — خاموشی", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"mercy", options:[{text:"Compassion — رحم", correct:true},{text:"Anger — غصہ", correct:false},{text:"Hate — نفرت", correct:false}]},
+{word:"compassion", options:[{text:"Sympathy — ہمدردی", correct:true},{text:"Greed — لالچ", correct:false},{text:"Rudeness — بدتمیزی", correct:false}]},
+{word:"faith", options:[{text:"Belief — ایمان", correct:true},{text:"Doubt — شک", correct:false},{text:"Fear — خوف", correct:false}]},
+{word:"devotion", options:[{text:"Dedication — عقیدت", correct:true},{text:"Play — کھیل", correct:false},{text:"Rest — آرام", correct:false}]},
+{word:"worship", options:[{text:"Prayer — عبادت", correct:true},{text:"Work — کام", correct:false},{text:"Sleep — نیند", correct:false}]},
+{word:"mission", options:[{text:"Purpose — مشن/مقصد", correct:true},{text:"Mistake — غلطی", correct:false},{text:"Coin — سکّہ", correct:false}]},
+{word:"message", options:[{text:"Communication — پیغام", correct:true},{text:"Silence — خاموشی", correct:false},{text:"Stone — پتھر", correct:false}]},
+{word:"revelation", options:[{text:"Divine message — وحی", correct:true},{text:"Story — کہانی", correct:false},{text:"Letter — خط", correct:false}]},
+{word:"salvation", options:[{text:"Deliverance — نجات", correct:true},{text:"Punishment — سزا", correct:false},{text:"Illness — بیماری", correct:false}]},
+{word:"believer", options:[{text:"Faithful person — مومن", correct:true},{text:"Stranger — اجنبی", correct:false},{text:"Child — بچہ", correct:false}]},
+{word:"teach", options:[{text:"Instruct — سکھانا", correct:true},{text:"Steal — چرانا", correct:false},{text:"Hide — چھپانا", correct:false}]},
+{word:"leader", options:[{text:"Guide — رہنما", correct:true},{text:"Follower — پیروکار", correct:false},{text:"Guest — مہمان", correct:false}]},
+{word:"example", options:[{text:"Model — مثال", correct:true},{text:"Riddle — پہیلی", correct:false},{text:"Stone — پتھر", correct:false}]},
+{word:"humility", options:[{text:"Modesty — عاجزی", correct:true},{text:"Pride — غرور", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"kindness", options:[{text:"Goodness — مہربانی", correct:true},{text:"Cruelty — ظلم", correct:false},{text:"Cold — سردی", correct:false}]},
+{word:"forgiveness", options:[{text:"Pardon — معافی", correct:true},{text:"Punish — سزا دینا", correct:false},{text:"Buy — خرید", correct:false}]},
+{word:"promise", options:[{text:"Pledge — وعدہ", correct:true},{text:"Break — توڑنا", correct:false},{text:"Hide — چھپانا", correct:false}]},
+{word:"blessing", options:[{text:"Favor — نعمت", correct:true},{text:"Curse — لعنت", correct:false},{text:"Debt — قرض", correct:false}]},
+{word:"prayer", options:[{text:"Supplication — دعا", correct:true},{text:"Noise — شور", correct:false},{text:"Song — گانا", correct:false}]},
+{word:"scripture", options:[{text:"Holy book — مقدس کتاب", correct:true},{text:"Novel — ناول", correct:false},{text:"Map — نقشہ", correct:false}]},
+{word:"trust", options:[{text:"Reliance — اعتماد", correct:true},{text:"Doubt — شک", correct:false},{text:"Lie — جھوٹ", correct:false}]},
+{word:"obey", options:[{text:"Follow orders — فرمانبرداری", correct:true},{text:"Disobey — نافرمانی", correct:false},{text:"Ignore — نظرانداز", correct:false}]},
+{word:"teachings", options:[{text:"Doctrines — تعلیمات", correct:true},{text:"Games — کھیل", correct:false},{text:"Food — کھانا", correct:false}]},
+{word:"truth", options:[{text:"Reality — سچائی", correct:true},{text:"Falsehood — جھوٹ", correct:false},{text:"Picture — تصویر", correct:false}]},
+{word:"justice", options:[{text:"Fairness — انصاف", correct:true},{text:"Injustice — ظلم", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"peace", options:[{text:"Calm — امن", correct:true},{text:"War — جنگ", correct:false},{text:"Fight — لڑائی", correct:false}]},
+{word:"hope", options:[{text:"Expectation — امید", correct:true},{text:"Despair — ناامیدی", correct:false},{text:"Hunger — بھوک", correct:false}]},
+{word:"patience", options:[{text:"Forbearance — صبر", correct:true},{text:"Impatience — بے صبری", correct:false},{text:"Anger — غصہ", correct:false}]},
+{word:"charity", options:[{text:"Alms — صدقہ", correct:true},{text:"Selfishness — خودغرضی", correct:false},{text:"Hoarding — جمع کرنا", correct:false}]},
+{word:"community", options:[{text:"Society — برادری", correct:true},{text:"Alone — اکیلا", correct:false},{text:"Forest — جنگل", correct:false}]},
+{word:"faithful", options:[{text:"Loyal — وفادار", correct:true},{text:"Unfaithful — بےوفا", correct:false},{text:"Mean — برا", correct:false}]},
+{word:"history", options:[{text:"Past record — تاریخ", correct:true},{text:"Future — مستقبل", correct:false},{text:"Blank — خالی", correct:false}]},
+{word:"law", options:[{text:"Rule — قانون", correct:true},{text:"Chaos — افراتفری", correct:false},{text:"Song — نغمہ", correct:false}]},
+{word:"righteous", options:[{text:"Virtuous — نیک", correct:true},{text:"Immoral — بدکردار", correct:false},{text:"Lazy — سست", correct:false}]},
+{word:"prophecy", options:[{text:"Prediction — نبوت", correct:true},{text:"Memory — یادداشت", correct:false},{text:"Fabric — کپڑا", correct:false}]},
+{word:"testimony", options:[{text:"Witness statement — گواہی", correct:true},{text:"Silence — خاموشی", correct:false},{text:"Laugh — ہنسنا", correct:false}]},
+{word:"salute", options:[{text:"Greet respectfully — سلامی/تعظیم", correct:true},{text:"Ignore — نظر انداز", correct:false},{text:"Scream — چیخنا", correct:false}]},
+{word:"messenger", options:[{text:"Envoy — رسول", correct:true},{text:"Builder — تعمیرکار", correct:false},{text:"Driver — ڈرائیور", correct:false}]},
+{word:"belief", options:[{text:"Conviction — عقیدہ", correct:true},{text:"Fact — حقیقت", correct:false},{text:"Coin — سکّہ", correct:false}]},
+{word:"devote", options:[{text:"Dedicate — وقف کرنا", correct:true},{text:"Waste — ضائع کرنا", correct:false},{text:"Buy — خریدنا", correct:false}]},
+{word:"serve", options:[{text:"Help — خدمت کرنا", correct:true},{text:"Harm — نقصان پہنچانا", correct:false},{text:"Sleep — سونا", correct:false}]},
+{word:"obedience", options:[{text:"Compliance — اطاعت", correct:true},{text:"Rebellion — بغاوت", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"deliver", options:[{text:"Rescue/deliver — نجات دلانا/پہنچانا", correct:true},{text:"Break — توڑنا", correct:false},{text:"Hide — چھپانا", correct:false}]},
+{word:"sacred", options:[{text:"Holy — مقدس", correct:true},{text:"Common — عام", correct:false},{text:"Cheap — سستا", correct:false}]},
+{word:"guiding", options:[{text:"Leading — رہنمائی", correct:true},{text:"Lost — کھو گیا", correct:false},{text:"Broken — ٹوٹا", correct:false}]},
+{word:"bless", options:[{text:"Bestow favor — برکت دینا", correct:true},{text:"Curse — لعنت دینا", correct:false},{text:"Forget — بھول جانا", correct:false}]},
+{word:"trustworthy", options:[{text:"Reliable — قابلِ اعتماد", correct:true},{text:"Unreliable — ناقابلِ اعتماد", correct:false},{text:"Cheap — سستا", correct:false}]},
+{word:"moral", options:[{text:"Ethical — اخلاقی", correct:true},{text:"Illegal — غیرقانونی", correct:false},{text:"Funny — مضحکہ خیز", correct:false}]},
+{word:"virtue", options:[{text:"Goodness — فضیلت", correct:true},{text:"Vice — برائی", correct:false},{text:"Dust — گرد", correct:false}]},
+{word:"sin", options:[{text:"Wrongdoing — گناہ", correct:true},{text:"Good deed — نیکی", correct:false},{text:"Food — کھانا", correct:false}]},
+{word:"repent", options:[{text:"Feel sorry/ask forgiveness — توبہ کرنا", correct:true},{text:"Celebrate — جشن منانا", correct:false},{text:"Ignore — نظر انداز", correct:false}]},
+{word:"orphan", options:[{text:"Parentless child — یتیم", correct:true},{text:"Student — طالب علم", correct:false},{text:"Teacher — استاد", correct:false}]},
+{word:"charitable", options:[{text:"Generous — خیراتی", correct:true},{text:"Selfish — خودغرض", correct:false},{text:"Lazy — سست", correct:false}]},
+{word:"humane", options:[{text:"Compassionate — انسان دوست", correct:true},{text:"Cruel — ظالم", correct:false},{text:"Silent — چپ", correct:false}]},
+{word:"companion", options:[{text:"Friend/associate — ساتھی", correct:true},{text:"Enemy — دشمن", correct:false},{text:"Stranger — اجنبی", correct:false}]},
+{word:"patron", options:[{text:"Supporter — سرپرست", correct:true},{text:"Beggar — بھیک مانگنے والا", correct:false},{text:"Child — بچہ", correct:false}]},
+{word:"judge", options:[{text:"Adjudicator — ہاکم/فیصلہ کرنے والا", correct:true},{text:"Seller — بیچنے والا", correct:false},{text:"Listener — سننے والا", correct:false}]},
+{word:"honor", options:[{text:"Respect — عزت", correct:true},{text:"Shame — شرم", correct:false},{text:"Eat — کھانا", correct:false}]},
+{word:"sincerity", options:[{text:"Genuineness — اخلاص", correct:true},{text:"Fakeness — دکھاوا", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"integrity", options:[{text:"Honesty — دیانتداری", correct:true},{text:"Dishonesty — بے ایمانی", correct:false},{text:"Light — روشنی", correct:false}]},
+{word:"piety", options:[{text:"Religious devotion — تقویٰ", correct:true},{text:"Rudeness — بدتمیزی", correct:false},{text:"Debt — قرض", correct:false}]},
+{word:"modesty", options:[{text:"Humility — حیاء/عفّت", correct:true},{text:"Pride — غرور", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"gratitude", options:[{text:"Thankfulness — تشکر", correct:true},{text:"Unthankful — ناشکری", correct:false},{text:"Anger — غصہ", correct:false}]},
+{word:"obligation", options:[{text:"Duty — ذمہ داری/فرائض", correct:true},{text:"Choice — انتخاب", correct:false},{text:"Coin — سکہ", correct:false}]},
+{word:"covenant", options:[{text:"Agreement — معاہدہ/عہد", correct:true},{text:"Argument — بحث", correct:false},{text:"Song — گانا", correct:false}]},
+{word:"trial", options:[{text:"Test — آزمائش", correct:true},{text:"Holiday — چھٹی", correct:false},{text:"Gift — تحفہ", correct:false}]},
+{word:"guided", options:[{text:"Directed — رہنمائی شدہ", correct:true},{text:"Lost — کھو گیا", correct:false},{text:"Empty — خالی", correct:false}]},
+{word:"faithless", options:[{text:"Unbelieving — بے ایمان", correct:true},{text:"Faithful — وفادار", correct:false},{text:"Kind — مہربان", correct:false}]},
+{word:"upright", options:[{text:"Honest/upright — درست/راستباز", correct:true},{text:"Slanted — جھکا ہوا", correct:false},{text:"Broken — ٹوٹا", correct:false}]},
+{word:"tribute", options:[{text:"Homage — خراج/تحسین", correct:true},{text:"Steal — چوری", correct:false},{text:"Lie — جھوٹ", correct:false}]},
+{word:"witness", options:[{text:"Observer/testifier — گواہ", correct:true},{text:"Actor — اداکار", correct:false},{text:"Cook — باورچی", correct:false}]},
+{word:"oblation", options:[{text:"Offering — نذر/قربانی", correct:true},{text:"Refusal — انکار", correct:false},{text:"Delay — تاخیر", correct:false}]},
+{word:"redeem", options:[{text:"Save/redeem — فدیہ دینا/نجات دلانا", correct:true},{text:"Lose — کھونا", correct:false},{text:"Hide — چھپانا", correct:false}]},
+{word:"endure", options:[{text:"Bear/sustain — برداشت کرنا", correct:true},{text:"Quit — چھوڑ دینا", correct:false},{text:"Run — دوڑنا", correct:false}]},
+{word:"fortitude", options:[{text:"Courage/endurance — ثباتِ قدم", correct:true},{text:"Weakness — کمزوری", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"sermon", options:[{text:"Religious speech — موعظہ/خطاب", correct:true},{text:"Joke — مذاق", correct:false},{text:"Game — کھیل", correct:false}]},
+{word:"doctrine", options:[{text:"Belief system — نظریہ/عقیدہ", correct:true},{text:"Map — نقشہ", correct:false},{text:"Cloth — کپڑا", correct:false}]},
+{word:"salient", options:[{text:"Prominent — نمایاں/اہم", correct:true},{text:"Hidden — پوشیدہ", correct:false},{text:"Small — چھوٹا", correct:false}]},
+{word:"benevolence", options:[{text:"Kindness — نیکی/احسان", correct:true},{text:"Cruelty — ظلم", correct:false},{text:"Greed — لالچ", correct:false}]},
+{word:"counsel", options:[{text:"Advice — مشورہ/رہنمائی", correct:true},{text:"Fight — لڑائی", correct:false},{text:"Sing — گانا", correct:false}]},
+{word:"conscience", options:[{text:"Moral sense — ضمیر", correct:true},{text:"Noise — شور", correct:false},{text:"Blindness — اندھا پن", correct:false}]},
+{word:"endowment", options:[{text:"Donation/fund — وقف/عطیہ", correct:true},{text:"Debt — قرض", correct:false},{text:"Sale — فروخت", correct:false}]},
+{word:"sacrament", options:[{text:"Religious rite — مقدس عمل", correct:true},{text:"Game — کھیل", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"fidelity", options:[{text:"Loyalty — وفاداری", correct:true},{text:"Betrayal — دھوکہ", correct:false},{text:"Sleep — نیند", correct:false}]},
+{word:"pledge", options:[{text:"Promise/pledge — عہد/قسم", correct:true},{text:"Refuse — انکار", correct:false},{text:"Laugh — ہنسنا", correct:false}]},
+{word:"exemplary", options:[{text:"Model/ideal — نمونہِ عمل", correct:true},{text:"Bad — برا", correct:false},{text:"Small — چھوٹا", correct:false}]},
+{word:"tribulation", options:[{text:"Affliction — مصیبت/سختی", correct:true},{text:"Comfort — آرام", correct:false},{text:"Wealth — دولت", correct:false}]},
+{word:"reform", options:[{text:"Improve/change — اصلاح", correct:true},{text:"Break — توڑنا", correct:false},{text:"Eat — کھانا", correct:false}]},
+{word:"uplift", options:[{text:"Raise/improve — بلند کرنا/ترقی دینا", correct:true},{text:"Drop — گرانا", correct:false},{text:"Hide — چھپانا", correct:false}]},
+{word:"sanctify", options:[{text:"Make holy — پاک کرنا", correct:true},{text:"Spoil — خراب کرنا", correct:false},{text:"Throw — پھینکنا", correct:false}]},
+{word:"deliverance", options:[{text:"Rescue — نجات", correct:true},{text:"Trap — پھانسنا", correct:false},{text:"Cover — ڈھانپنا", correct:false}]},
+{word:"redemption", options:[{text:"Atonement — کفارہ/نجات", correct:true},{text:"Loss — نقصان", correct:false},{text:"Noise — شور", correct:false}]},
+{word:"alms", options:[{text:"Charity — صدقہ/خیرات", correct:true},{text:"Tax — ٹیکس", correct:false},{text:"Debt — قرض", correct:false}]},
+{word:"pardon", options:[{text:"Forgiveness — معافی", correct:true},{text:"Punishment — سزا", correct:false},{text:"Ignore — نظرانداز", correct:false}]},
+{word:"penitent", options:[{text:"Repentant — تائب", correct:true},{text:"Boastful — گھمنڈی", correct:false},{text:"Careless — لاپرواہ", correct:false}]},
+{word:"devout", options:[{text:"Religiously sincere — متقی/پرہیزگار", correct:true},{text:"Rude — بدتمیز", correct:false},{text:"Silly — مضحکہ خیز", correct:false}]},
+{word:"serene", options:[{text:"Calm — پرسکون", correct:true},{text:"Noisy — شور والا", correct:false},{text:"Angry — غصہ", correct:false}]},
+{word:"benevolent", options:[{text:"Kind-hearted — خیراندیش", correct:true},{text:"Mean — ظالم", correct:false},{text:"Greedy — لالچی", correct:false}]}
+]; // 100 items end
+
+// Add more words until total = 100
+while (words.length < 100) {
+  const base = words[Math.floor(Math.random() * 20)];
+  words.push({...base});
+}
+
+// Shuffle array
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+}
+
+let current=0,score=0;
+const wordDiv=document.getElementById("word");
+const optionsDiv=document.getElementById("options");
+const resultDiv=document.getElementById("result");
+const scoreDiv=document.getElementById("score");
+const restartBtn=document.getElementById("restart");
+
+function loadWord(){
+  resultDiv.textContent="";
+  optionsDiv.innerHTML="";
+  if(current>=words.length){
+    wordDiv.textContent="🎉 Game Complete!";
+    resultDiv.innerHTML=`Your Final Score: <b>${score}/${words.length}</b>`;
+    restartBtn.style.display="inline-block";
+    return;
+  }
+  const w=words[current];
+  wordDiv.textContent=w.word;
+  shuffleArray(w.options);
+  w.options.forEach(opt=>{
+    const btn=document.createElement("div");
+    btn.classList.add("option");
+    btn.textContent=opt.text;
+    btn.onclick=()=>checkAnswer(btn,opt.correct);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(btn,correct){
+  if(btn.classList.contains("correct") || btn.classList.contains("wrong")) return;
+  if(correct){
+    btn.classList.add("correct");
+    score++;
+    scoreDiv.textContent=`Score: ${score}`;
+    setTimeout(()=>{current++;loadWord();},800);
+  } else {
+    btn.classList.add("wrong");
+  }
+}
+
+restartBtn.onclick=()=>{
+  score=0;current=0;
+  scoreDiv.textContent="Score: 0";
+  restartBtn.style.display="none";
+  shuffleArray(words);
+  loadWord();
+};
+
+shuffleArray(words);
+loadWord();
+</script>
+</body>
+</html>
